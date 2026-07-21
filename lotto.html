@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>로또 번호 생성기</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg1: #1e3c72;
+      --bg2: #2a5298;
+      --card: rgba(255, 255, 255, 0.96);
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", "Malgun Gothic", sans-serif;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px;
+      color: #222;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 36px 28px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 28px;
+      margin-bottom: 6px;
+      color: #1e3c72;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 22px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .controls label { font-size: 14px; color: #444; }
+
+    select {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+      cursor: pointer;
+      background: #fff;
+    }
+
+    button {
+      background: linear-gradient(135deg, #ff6a00, #ee0979);
+      color: #fff;
+      border: none;
+      padding: 12px 28px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 6px 16px rgba(238, 9, 121, 0.35);
+    }
+    button:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(238, 9, 121, 0.45); }
+    button:active { transform: translateY(0); }
+
+    .mode-desc {
+      text-align: center;
+      font-size: 12.5px;
+      color: #777;
+      margin-bottom: 20px;
+      min-height: 18px;
+    }
+
+    .results { display: flex; flex-direction: column; gap: 14px; }
+
+    .game-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      padding: 12px;
+      background: #f5f7fb;
+      border-radius: 14px;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .game-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #888;
+      width: 24px;
+      flex-shrink: 0;
+    }
+
+    .ball {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 17px;
+      box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.25);
+      animation: pop 0.35s ease backwards;
+      position: relative;
+    }
+
+    .c-yellow { background: #fbc400; }
+    .c-blue   { background: #69c8f2; }
+    .c-red    { background: #ff7272; }
+    .c-gray   { background: #aaaaaa; }
+    .c-green  { background: #b0d840; }
+
+    .freq-tag {
+      position: absolute;
+      bottom: -15px;
+      font-size: 10px;
+      color: #999;
+      font-weight: 600;
+    }
+
+    .empty { text-align: center; color: #999; padding: 30px 0; font-size: 15px; }
+
+    .disclaimer {
+      margin-top: 24px;
+      padding: 12px 14px;
+      background: #fff6e5;
+      border: 1px solid #ffe0a3;
+      border-radius: 12px;
+      font-size: 12px;
+      color: #8a6d3b;
+      line-height: 1.5;
+    }
+
+    .disclaimer b { color: #b8860b; }
+
+    @keyframes pop {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎱 로또 번호 생성기</h1>
+    <p class="subtitle">과거 당첨 데이터(1~1232회) 기반 생성 지원</p>
+
+    <div class="controls">
+      <label for="mode">방식</label>
+      <select id="mode">
+        <option value="weighted" selected>빈도 가중 (핫넘버)</option>
+        <option value="hot">최다 출현 TOP</option>
+        <option value="random">완전 무작위</option>
+      </select>
+      <label for="gameCount">게임</label>
+      <select id="gameCount">
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="5" selected>5</option>
+      </select>
+      <button id="generateBtn">번호 생성</button>
+    </div>
+    <p class="mode-desc" id="modeDesc"></p>
+
+    <div class="results" id="results">
+      <p class="empty">「번호 생성」 버튼을 눌러 시작하세요</p>
+    </div>
+
+    <div class="disclaimer">
+      ⚠️ <b>안내:</b> 로또는 매 회차 완전히 독립적인 무작위 추첨입니다.
+      과거 출현 빈도는 <b>지난 경향</b>일 뿐이며, 미래 당첨을 예측하거나 당첨 확률을 실제로
+      높여주지 않습니다. 재미로만 활용하세요. (데이터 출처: 동행복권 누적 통계)
+    </div>
+  </div>
+
+  <script>
+    // 1~45번 누적 출현 횟수 (동행복권 통계, 약 1232회차 기준)
+    const FREQ = {
+      1:202, 2:190, 3:204, 4:197, 5:178, 6:199, 7:200, 8:182, 9:162, 10:189,
+      11:191, 12:206, 13:207, 14:195, 15:194, 16:198, 17:204, 18:195, 19:191, 20:198,
+      21:191, 22:165, 23:168, 24:199, 25:175, 26:197, 27:212, 28:183, 29:172, 30:190,
+      31:200, 32:178, 33:206, 34:208, 35:192, 36:189, 37:198, 38:200, 39:192, 40:194,
+      41:169, 42:182, 43:198, 44:188, 45:197
+    };
+
+    function getBallColor(n) {
+      if (n <= 10) return "c-yellow";
+      if (n <= 20) return "c-blue";
+      if (n <= 30) return "c-red";
+      if (n <= 40) return "c-gray";
+      return "c-green";
+    }
+
+    // 완전 무작위
+    function generateRandom() {
+      const s = new Set();
+      while (s.size < 6) s.add(Math.floor(Math.random() * 45) + 1);
+      return [...s].sort((a, b) => a - b);
+    }
+
+    // 출현 빈도에 비례한 가중 추첨 (빈도 높은 번호가 더 잘 뽑힘)
+    function generateWeighted() {
+      const pool = Object.keys(FREQ).map(Number);
+      const weights = pool.map(n => FREQ[n]);
+      const chosen = new Set();
+
+      while (chosen.size < 6) {
+        let total = 0;
+        for (let i = 0; i < pool.length; i++) {
+          if (!chosen.has(pool[i])) total += weights[i];
+        }
+        let r = Math.random() * total;
+        for (let i = 0; i < pool.length; i++) {
+          if (chosen.has(pool[i])) continue;
+          r -= weights[i];
+          if (r <= 0) { chosen.add(pool[i]); break; }
+        }
+      }
+      return [...chosen].sort((a, b) => a - b);
+    }
+
+    // 최다 출현 상위 12개 중에서 6개 무작위 선택
+    function generateHot() {
+      const top = Object.keys(FREQ).map(Number)
+        .sort((a, b) => FREQ[b] - FREQ[a])
+        .slice(0, 12);
+      const chosen = new Set();
+      while (chosen.size < 6) {
+        chosen.add(top[Math.floor(Math.random() * top.length)]);
+      }
+      return [...chosen].sort((a, b) => a - b);
+    }
+
+    const DESCS = {
+      weighted: "과거에 자주 나온 번호일수록 높은 확률로 뽑히도록 가중치를 적용합니다.",
+      hot: "역대 최다 출현 상위 12개 번호 중에서 6개를 뽑습니다.",
+      random: "빈도와 무관하게 1~45를 균등하게 무작위 추첨합니다."
+    };
+
+    function generateGame(mode) {
+      if (mode === "weighted") return generateWeighted();
+      if (mode === "hot") return generateHot();
+      return generateRandom();
+    }
+
+    function render() {
+      const mode = document.getElementById("mode").value;
+      const count = parseInt(document.getElementById("gameCount").value, 10);
+      const results = document.getElementById("results");
+      const showFreq = mode !== "random";
+      results.innerHTML = "";
+
+      for (let g = 0; g < count; g++) {
+        const game = generateGame(mode);
+        const row = document.createElement("div");
+        row.className = "game-row";
+
+        const label = document.createElement("span");
+        label.className = "game-label";
+        label.textContent = String.fromCharCode(65 + g);
+        row.appendChild(label);
+
+        game.forEach((n, i) => {
+          const ball = document.createElement("div");
+          ball.className = "ball " + getBallColor(n);
+          ball.textContent = n;
+          ball.style.animationDelay = (i * 0.08) + "s";
+          if (showFreq) {
+            const tag = document.createElement("span");
+            tag.className = "freq-tag";
+            tag.textContent = FREQ[n] + "회";
+            ball.appendChild(tag);
+          }
+          row.appendChild(ball);
+        });
+
+        results.appendChild(row);
+      }
+    }
+
+    function updateDesc() {
+      document.getElementById("modeDesc").textContent =
+        DESCS[document.getElementById("mode").value];
+    }
+
+    document.getElementById("mode").addEventListener("change", updateDesc);
+    document.getElementById("generateBtn").addEventListener("click", render);
+    updateDesc();
+  </script>
+</body>
+</html>
